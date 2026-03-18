@@ -25,6 +25,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+		<InternalsVisibleTo Include="Open.ChannelExtensions.Kafka.Tests" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <None Include="..\logo.png">
 	    <Pack>True</Pack>
 	    <PackagePath>\</PackagePath>

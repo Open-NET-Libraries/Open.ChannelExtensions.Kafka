@@ -202,9 +202,17 @@ public sealed class KafkaProducerSingleton<TKey, TValue>(
 				builder
 					.SetErrorHandler((_, error) =>
 					{
-						// This is a fatal error, we should dispose of the producer and log the failure.
-						DisposeProducer(producer);
-						RecordFailure(error);
+						if (error.IsFatal)
+						{
+							// Fatal: tear down the producer so a fresh one is created on next request.
+							DisposeProducer(producer);
+							RecordFailure(error);
+						}
+						else
+						{
+							// Non-fatal: log but do not penalize future producer creation.
+							logger?.LogWarning("Kafka Producer Non-Fatal Error: {Reason}", error.Reason);
+						}
 					});
 
 				// If we need to delay, do so now.
@@ -238,7 +246,7 @@ public sealed class KafkaProducerSingleton<TKey, TValue>(
 				}
 
 				return t;
-			}, _cts.Token, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Current)
+			}, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default)
 			.Unwrap();
 		});
 	}

@@ -184,7 +184,7 @@ public static class KafkaConsumerExtensions
 						.Delay(delay, cancellationToken)
 						.ConfigureAwait(false);
 				}
-				catch(OperationCanceledException)
+				catch (OperationCanceledException)
 				{
 					yield break;
 				}
@@ -250,7 +250,7 @@ public static class KafkaConsumerExtensions
 				logger?.LogWarning($"{LogPrefix}: cancelled");
 				yield break;
 			}
-			catch(Exception ex)
+			catch (Exception ex)
 			{
 				logger?.LogError(ex, $"{LogPrefix}: error when consuming.");
 				delay = TimeSpan.FromSeconds(5);

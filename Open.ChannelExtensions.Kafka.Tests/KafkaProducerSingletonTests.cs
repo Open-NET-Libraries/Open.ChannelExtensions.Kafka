@@ -11,11 +11,9 @@ public class KafkaProducerSingletonTests
 
 	[Fact]
 	public void Constructor_NullBuilderFactory_Throws()
-	{
-		Assert.Throws<ArgumentNullException>(() =>
+		=> Assert.Throws<ArgumentNullException>(() =>
 			new KafkaProducerSingleton<string, string>(
 				(Func<ProducerBuilder<string, string>>)null!, null));
-	}
 
 	[Fact]
 	public async Task GetProducerAsync_ReturnsProducer()
@@ -38,11 +36,11 @@ public class KafkaProducerSingletonTests
 	public async Task GetProducerAsync_ConcurrentCalls_ReturnsSameInstance()
 	{
 		int factoryCalls = 0;
-		Func<ProducerBuilder<string, string>> factory = () =>
+		ProducerBuilder<string, string> factory()
 		{
 			Interlocked.Increment(ref factoryCalls);
 			return new ProducerBuilder<string, string>(TestConfig);
-		};
+		}
 
 		using var singleton = new KafkaProducerSingleton<string, string>(factory, null);
 
@@ -91,8 +89,7 @@ public class KafkaProducerSingletonTests
 	[Fact]
 	public async Task GetProducerAsync_WithBuilderFactory_WorksCorrectly()
 	{
-		Func<ProducerBuilder<string, string>> factory =
-			() => new ProducerBuilder<string, string>(TestConfig);
+		static ProducerBuilder<string, string> factory() => new(TestConfig);
 
 		using var singleton = new KafkaProducerSingleton<string, string>(factory, null);
 		var producer = await singleton.GetProducerAsync();

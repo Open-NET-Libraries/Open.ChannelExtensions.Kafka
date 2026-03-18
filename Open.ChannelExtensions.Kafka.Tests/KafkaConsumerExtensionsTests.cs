@@ -1,13 +1,12 @@
 using Confluent.Kafka;
 using NSubstitute;
-using System.Threading.Channels;
 
 namespace Open.ChannelExtensions.Kafka.Tests;
 
 public class KafkaConsumerExtensionsTests
 {
-	private static ConsumeResult<string, string> MakeResult(string key, string value) =>
-		new() { Message = new Message<string, string> { Key = key, Value = value } };
+	private static ConsumeResult<string, string> MakeResult(string key, string value)
+		=> new() { Message = new Message<string, string> { Key = key, Value = value } };
 
 	#region ToChannelReader
 
@@ -271,7 +270,7 @@ public class KafkaConsumerExtensionsTests
 				new ConsumerConfig { GroupId = "test", BootstrapServers = "localhost:9092" });
 
 		var results = new List<ConsumeResult<string, string>>();
-		await foreach (var r in factory.ConsumeUntilCancelled(new[] { "topic-a", "topic-b" }, null, cts.Token))
+		await foreach (var r in factory.ConsumeUntilCancelled(["topic-a", "topic-b"], null, cts.Token))
 		{
 			results.Add(r);
 		}

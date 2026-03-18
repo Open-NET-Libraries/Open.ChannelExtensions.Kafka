@@ -47,7 +47,7 @@ public sealed class KafkaProducerSingleton<TKey, TValue>(
 		= builderFactory ?? throw new ArgumentNullException(nameof(builderFactory));
 
 	private Func<ProducerBuilder<TKey, TValue>> GetBuilderFactory()
-		=> _builderFactory ?? throw new ObjectDisposedException(nameof(KafkaProducerSingleton<TKey, TValue>));
+		=> _builderFactory ?? throw new ObjectDisposedException(nameof(KafkaProducerSingleton<,>));
 
 	private Lazy<Task<IProducer<TKey, TValue>>>? _producerLazy;
 
@@ -196,7 +196,7 @@ public sealed class KafkaProducerSingleton<TKey, TValue>(
 					= GetBuilderFactory()();
 
 				// Configure logging and error handling.
-				if (logger is not null)
+				if (logger?.IsEnabled(LogLevel.Debug) == true)
 					builder.SetLogHandler((_, log) => logger.LogDebug("Kafka Log: {Message}", log.Message));
 
 				builder

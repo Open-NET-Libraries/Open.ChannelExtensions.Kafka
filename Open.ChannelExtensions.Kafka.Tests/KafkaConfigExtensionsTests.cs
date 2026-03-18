@@ -10,7 +10,7 @@ public class KafkaConfigExtensionsTests
 	{
 		var services = new ServiceCollection();
 		services.AddKafkaProducer<string, string>(
-			sp => new ProducerConfig { BootstrapServers = "localhost:9092" });
+			_ => new ProducerConfig { BootstrapServers = "localhost:9092" });
 
 		var provider = services.BuildServiceProvider();
 		var instance = provider.GetService<IKafkaProducerProvider<string, string>>();
@@ -22,7 +22,7 @@ public class KafkaConfigExtensionsTests
 	{
 		var services = new ServiceCollection();
 		services.AddKafkaProducer<string, string>(
-			sp => () => new ProducerBuilder<string, string>(
+			_ => () => new ProducerBuilder<string, string>(
 				new ProducerConfig { BootstrapServers = "localhost:9092" }));
 
 		var provider = services.BuildServiceProvider();
@@ -35,9 +35,9 @@ public class KafkaConfigExtensionsTests
 	{
 		var services = new ServiceCollection();
 		services.AddKafkaProducer<string, string>(
-			sp => new ProducerConfig { BootstrapServers = "host1:9092" });
+			_ => new ProducerConfig { BootstrapServers = "host1:9092" });
 		services.AddKafkaProducer<string, string>(
-			sp => new ProducerConfig { BootstrapServers = "host2:9092" });
+			_ => new ProducerConfig { BootstrapServers = "host2:9092" });
 
 		// TryAddSingleton means only the first registration is used.
 		var descriptors = services.Where(
@@ -50,7 +50,7 @@ public class KafkaConfigExtensionsTests
 	{
 		var services = new ServiceCollection();
 		var result = services.AddKafkaProducer<string, string>(
-			sp => new ProducerConfig { BootstrapServers = "localhost:9092" });
+			_ => new ProducerConfig { BootstrapServers = "localhost:9092" });
 		Assert.Same(services, result);
 	}
 }

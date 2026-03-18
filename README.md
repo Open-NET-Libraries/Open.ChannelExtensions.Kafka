@@ -8,7 +8,7 @@ Bridges [Confluent.Kafka](https://github.com/confluentinc/confluent-kafka-dotnet
 
 - **Consumer → `ChannelReader`** — pipe Kafka messages into a bounded channel with built-in back-pressure.
 - **Consumer → `IAsyncEnumerable`** — iterate consumed messages with optional buffering. Unbuffered mode is LINQ-compatible.
-- **Resilient consumption** — `ConsumeUntilCancelled` automatically reconnects and resubscribes after transient failures with configurable back-off delays.
+- **Resilient consumption** — `ConsumeUntilCancelled` automatically reconnects and resubscribes after transient failures with built-in back-off delays.
 - **Managed producer singleton** — thread-safe, lazily-built `IProducer` with automatic rebuild on fatal errors and exponential back-off.
 - **Dependency injection** — register a Kafka producer as a singleton service in one call.
 - **Structured logging** — optional `ILogger` integration throughout.
@@ -195,8 +195,8 @@ The singleton:
 ## Requirements
 
 - **.NET Standard 2.0+**, **.NET 8.0+**, or **.NET 9.0+**
-- [Confluent.Kafka](https://www.nuget.org/packages/Confluent.Kafka/) ≥ 2.8.0
-- [Open.ChannelExtensions](https://www.nuget.org/packages/Open.ChannelExtensions/) ≥ 9.0.0
+- [Confluent.Kafka](https://www.nuget.org/packages/Confluent.Kafka/) ≥ 2.13.2
+- [Open.ChannelExtensions](https://www.nuget.org/packages/Open.ChannelExtensions/) ≥ 9.3.0
 
 ## License
 

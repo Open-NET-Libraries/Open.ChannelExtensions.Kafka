@@ -133,6 +133,7 @@ public class KafkaConsumerExtensionsTests
 	[Theory]
 	[InlineData(0)]
 	[InlineData(-1)]
+	[InlineData(-10)]
 	public void ToBufferedAsyncEnumerable_InvalidBufferSize_Throws(int bufferSize)
 	{
 		var consumer = Substitute.For<IConsumer<string, string>>();

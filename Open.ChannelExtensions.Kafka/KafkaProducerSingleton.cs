@@ -9,11 +9,11 @@
 /// Since the typical pattern for a builder is to only be used once.
 /// </param>
 /// <param name="logger">
-/// The logger to use for logging errors from Kafka..
+/// The logger to use for logging errors from Kafka.
 /// </param>
 /// <remarks>
 /// If the producer produces errors, it will be disposed and a new one will be created.
-/// Disposing of this instance will simply  dispose of the producer.
+/// Disposing of this instance will simply dispose of the producer.
 /// </remarks>
 public sealed class KafkaProducerSingleton<TKey, TValue>(
 	Func<ProducerBuilder<TKey, TValue>> builderFactory,

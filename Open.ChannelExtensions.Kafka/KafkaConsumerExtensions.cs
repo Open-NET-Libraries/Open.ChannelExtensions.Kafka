@@ -35,7 +35,7 @@ public static class KafkaConsumerExtensions
 		var channel = Channel.CreateBounded<ConsumeResult<TKey, TValue>>(new BoundedChannelOptions(capacity)
 		{
 			SingleReader = singleReader,
-			SingleWriter = false
+			SingleWriter = true
 		});
 
 		const string LogPrefix = "Kafka Consumer Channel Reader";
@@ -58,15 +58,15 @@ public static class KafkaConsumerExtensions
 				writer.Complete();
 				logger?.LogWarning($"{LogPrefix}:  cancelled");
 			}
-			catch (OperationCanceledException ocex)
+			catch (OperationCanceledException)
 			{
 				writer.Complete();
-				logger?.LogError(ocex, $"{LogPrefix}: cancelled");
+				logger?.LogWarning($"{LogPrefix}: cancelled");
 			}
 			catch (Exception ex)
 			{
 				writer.Complete(ex);
-				logger?.LogError($"{LogPrefix}: error");
+				logger?.LogError(ex, $"{LogPrefix}: error");
 			}
 		}, cancellationToken);
 
@@ -106,7 +106,7 @@ public static class KafkaConsumerExtensions
 		ILogger? logger,
 		CancellationToken cancellationToken = default)
 	{
-		if (bufferSize < 1)
+		if (bufferSize < 0)
 			throw new ArgumentOutOfRangeException(nameof(bufferSize), "Buffer size must be at least 0.");
 		Contract.EndContractBlock();
 
@@ -169,7 +169,7 @@ public static class KafkaConsumerExtensions
 		[EnumeratorCancellation] CancellationToken cancellationToken)
 	{
 		const string LogPrefix = "Kafka Consumer";
-		Debug.Assert(builderFactory is not null);
+		if (builderFactory is null) throw new ArgumentNullException(nameof(builderFactory));
 
 		logger?.LogInformation($"{LogPrefix}: starting");
 		TimeSpan delay = TimeSpan.Zero;
@@ -222,10 +222,10 @@ public static class KafkaConsumerExtensions
 			}
 
 			// Prepare the enumerator.
-			// No awaiting yet, so no cancellation to worry about.
 			var e = c
 				.AsAsyncEnumerable(logger, cancellationToken)
 				.GetAsyncEnumerator(cancellationToken);
+			await using var _ = e.ConfigureAwait(false);
 
 			ConsumeResult<TKey, TValue> result;
 

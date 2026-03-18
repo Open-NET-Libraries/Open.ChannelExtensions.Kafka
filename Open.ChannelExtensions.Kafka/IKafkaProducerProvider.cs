@@ -3,7 +3,7 @@
 /// <summary>
 /// A provider for Kafka producers.
 /// </summary>
-interface IKafkaProducerProvider<TKey, TValue>
+public interface IKafkaProducerProvider<TKey, TValue>
 {
 	/// <summary>
 	/// Gets a producer.

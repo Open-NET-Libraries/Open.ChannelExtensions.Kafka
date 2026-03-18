@@ -21,6 +21,7 @@
 		<RepositoryUrl>https://github.com/Open-NET-Libraries/Open.ChannelExtensions.Kafka</RepositoryUrl>
 		<IncludeSymbols>true</IncludeSymbols>
 		<SymbolPackageFormat>snupkg</SymbolPackageFormat>
+		<Description>Bridges Confluent.Kafka with System.Threading.Channels and Open.ChannelExtensions for resilient, back-pressure-aware Kafka producers and consumers.</Description>
 
 	</PropertyGroup>
 

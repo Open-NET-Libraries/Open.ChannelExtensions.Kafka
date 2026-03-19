@@ -129,9 +129,7 @@ public sealed class KafkaProducerSingleton<TKey, TValue>(
 		// If the value was created, that means it has been used.
 		var task = producer.Value;
 
-		// If the task was faulted or cancelled, then it never created a producer.
 		if (task.IsFaulted || task.IsCanceled || !task.IsCompleted) return;
-		// If it hasn't completed, then we rely on the cancellation token to prevent a stray producer.
 
 		try
 		{
@@ -241,8 +239,15 @@ public sealed class KafkaProducerSingleton<TKey, TValue>(
 				}
 				else
 				{
-					// In the rare case we make it here, we should ensure the cancellation token is checked.
-					_cts.Token.ThrowIfCancellationRequested();
+					try
+					{
+						_cts.Token.ThrowIfCancellationRequested();
+					}
+					catch
+					{
+						DisposeProducer(producer);
+						throw;
+					}
 				}
 
 				return t;

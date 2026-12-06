@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
-		<TargetFrameworks>netstandard2.0; netstandard2.1; net8.0; net9.0;</TargetFrameworks>
+		<TargetFrameworks>netstandard2.0; netstandard2.1; net8.0; net9.0; net10.0; net11.0;</TargetFrameworks>
 		<LangVersion>latest</LangVersion>
 		<EnableNETAnalyzers>true</EnableNETAnalyzers>
 		<AnalysisMode>AllEnabledByDefault</AnalysisMode>
@@ -11,7 +11,8 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<NoWarn>CA1510</NoWarn>
 
-		<Version>1.0.2</Version>
+		<Version>2.0.0</Version>
+		<PackageReleaseNotes>Adds .NET 10 and .NET 11 targets. Updates every dependency to its newest version: Open.ChannelExtensions 11.0.0, Confluent.Kafka 2.16.0 and Microsoft.Extensions.Logging.Abstractions 11.0.0 (10.0.15 on .NET 8 and .NET 9, which the 11.0 package does not support; .NET 11 includes it). No public API change. A major version because consumers now need Open.ChannelExtensions 11 and Confluent.Kafka 2.16.</PackageReleaseNotes>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>
@@ -41,13 +42,17 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Confluent.Kafka" Version="2.13.2" />
-		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.5" />
-		<PackageReference Include="Open.ChannelExtensions" Version="9.3.0" />
+		<PackageReference Include="Confluent.Kafka" Version="2.16.0" />
+		<PackageReference Include="Open.ChannelExtensions" Version="11.0.0" />
 	</ItemGroup>
 
-	<ItemGroup>
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.201" PrivateAssets="All" />
+	<!-- Each target gets the newest version it supports: the 11.0 packages support .NET 10 and later, and .NET Standard. -->
+	<ItemGroup Condition="'$(TargetFramework)' == 'net8.0' or '$(TargetFramework)' == 'net9.0'">
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.15" />
+	</ItemGroup>
+
+	<ItemGroup Condition="'$(TargetFramework)' != 'net8.0' and '$(TargetFramework)' != 'net9.0'">
+		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
 	</ItemGroup>
 
 	<!-- Disable the nullable warnings when compiling for .NET Standard 2.0 -->

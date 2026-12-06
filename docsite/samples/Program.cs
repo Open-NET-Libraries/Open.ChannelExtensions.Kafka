@@ -181,7 +181,7 @@ await Run(async () =>
     await WaitForPosition(consumer, topic, 10);
     await Task.Delay(TimeSpan.FromSeconds(2));
     long position = consumer.Position(new TopicPartition(topic, 0)).Value;
-    Check(position <= 11, $"a full channel of 10 pauses consuming: {position} of 50 messages consumed (10 in the channel, 1 waiting)");
+    Check(position == 11, $"a full channel of 10 pauses consuming: {position} of 50 messages consumed (10 in the channel, 1 waiting)");
     await stop.CancelAsync();
     // A channel's Completion finishes once it is completed and empty, so read what is left.
     long left = await reader.ReadAll(_ => { });
@@ -202,11 +202,15 @@ await Run(async () =>
         lock (builds) builds.Add(clock.ElapsedMilliseconds);
         return new ConsumerBuilder<string, int>(config);
     };
-    using var stop = StopWhen(() => { lock (builds) return builds.Count >= 2; });
+    var errors = new ErrorLog();
+    using var stop = StopWhen(() => { lock (builds) return builds.Count >= 3; });
     long yielded = 0;
-    await foreach (var _ in newConsumer.ConsumeUntilCancelled(topic, NullLogger.Instance, stop.Token)) yielded++;
-    Check(yielded == 0 && builds.Count == 2 && builds[1] - builds[0] >= 4900,
+    await foreach (var _ in newConsumer.ConsumeUntilCancelled(topic, errors, stop.Token)) yielded++;
+    Check(yielded == 0 && builds.Count == 3 && builds[1] - builds[0] >= 4900,
         $"consume_until_cancelled: after a consume error it waits 5 seconds, then builds a new consumer ({builds[1] - builds[0]} ms)");
+    long[] failed = errors.Offsets();
+    Check(failed.Length >= 2 && failed.All(offset => offset == 0),
+        $"consume_until_cancelled: each new consumer meets the same failing message again (offsets {string.Join(", ", failed)})");
 });
 
 await Run(async () =>
@@ -229,3 +233,22 @@ catch (Exception ex) { afterContainer = ex; }
 Check(afterContainer is ObjectDisposedException, "register_producer: disposing the container disposes the producer singleton");
 
 Console.WriteLine($"{checks} checks passed.");
+
+// Records the offset of each message that failed to consume, from the errors the library logs.
+sealed class ErrorLog : Microsoft.Extensions.Logging.ILogger
+{
+    private readonly List<long> _offsets = [];
+
+    public long[] Offsets() { lock (_offsets) return [.. _offsets]; }
+
+    public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+    public bool IsEnabled(Microsoft.Extensions.Logging.LogLevel logLevel) => true;
+
+    public void Log<TState>(Microsoft.Extensions.Logging.LogLevel logLevel, Microsoft.Extensions.Logging.EventId eventId,
+        TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+    {
+        if (exception is ConsumeException { ConsumerRecord: { } record })
+            lock (_offsets) _offsets.Add(record.Offset.Value);
+    }
+}

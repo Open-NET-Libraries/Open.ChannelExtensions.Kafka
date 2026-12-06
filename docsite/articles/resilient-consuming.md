@@ -17,4 +17,4 @@ The new consumer joins the same consumer group, so it carries on from the group'
 
 ## Bad messages
 
-A message that fails every time (one that can't be deserialized, for example) is consumed again by each new consumer, so the loop retries it every few seconds and never gets past it. To skip such messages, consume the raw bytes (a `ConsumerBuilder<string, byte[]>`, for example) and deserialize them yourself, where you can catch the error and move on.
+A message that fails every time (one that can't be deserialized, for example) is consumed again by each new consumer, so the loop retries it every few seconds and never gets past it. The docs build checks this: each new consumer fails on the same offset. To skip such messages, consume the raw bytes (a `ConsumerBuilder<string, byte[]>`, for example) and deserialize them yourself, where you can catch the error and move on.

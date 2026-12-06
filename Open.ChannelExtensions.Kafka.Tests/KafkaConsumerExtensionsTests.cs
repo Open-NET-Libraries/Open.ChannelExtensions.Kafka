@@ -179,8 +179,8 @@ public class KafkaConsumerExtensionsTests
 			results.Add(r);
 		}
 
-		Assert.Single(results);
-		Assert.Equal("k1", results[0].Message.Key);
+		var item = Assert.Single(results);
+		Assert.Equal("k1", item.Message.Key);
 	}
 
 	// The buffered path reads with CancellationToken.None, so it ends only when the channel completes.

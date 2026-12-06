@@ -67,7 +67,7 @@ public static class KafkaConsumerExtensions
 				writer.Complete(ex);
 				logger?.LogError(ex, $"{LogPrefix}: error");
 			}
-		}, cancellationToken);
+		}, CancellationToken.None); // Not the caller's token: the body must always run so the writer is always completed.
 
 		return channel.Reader;
 	}

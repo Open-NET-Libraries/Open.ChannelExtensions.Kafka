@@ -125,6 +125,20 @@ public class KafkaConsumerExtensionsTests
 		await Assert.ThrowsAsync<InvalidOperationException>(() => reader.Completion);
 	}
 
+	// A token that is already cancelled must still complete the channel; otherwise readers wait forever.
+	[Fact]
+	public async Task ToChannelReader_PreCancelledToken_CompletesChannel()
+	{
+		var consumer = Substitute.For<IConsumer<string, string>>();
+		using var cts = new CancellationTokenSource();
+		cts.Cancel();
+
+		var reader = consumer.ToChannelReader(10, cts.Token);
+
+		await reader.Completion.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+		Assert.False(reader.TryRead(out _));
+	}
+
 	#endregion
 
 	#region ToBufferedAsyncEnumerable
@@ -167,6 +181,24 @@ public class KafkaConsumerExtensionsTests
 
 		Assert.Single(results);
 		Assert.Equal("k1", results[0].Message.Key);
+	}
+
+	// The buffered path reads with CancellationToken.None, so it ends only when the channel completes.
+	[Theory]
+	[InlineData(0)]
+	[InlineData(10)]
+	public async Task ToBufferedAsyncEnumerable_PreCancelledToken_Ends(int bufferSize)
+	{
+		var consumer = Substitute.For<IConsumer<string, string>>();
+		using var cts = new CancellationTokenSource();
+		cts.Cancel();
+
+		var e = consumer.ToBufferedAsyncEnumerable(bufferSize, cts.Token).GetAsyncEnumerator(TestContext.Current.CancellationToken);
+
+		// Not disposed on timeout: disposing while MoveNextAsync is pending throws and would hide the TimeoutException.
+		bool more = await e.MoveNextAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+		Assert.False(more);
+		await e.DisposeAsync();
 	}
 
 	#endregion

@@ -1,12 +1,12 @@
 # Consuming
 
-Three ways to read from a subscribed `IConsumer<TKey, TValue>`:
+Three ways to read from a subscribed `IConsumer<TKey, TValue>`. Each gives you the `ConsumeResult<TKey, TValue>` of every message:
 
-| Method | Returns | Reads ahead | Use it to |
+| Method | You get | Reads ahead | Use it to |
 |---|---|---|---|
-| `ToChannelReader(capacity, ...)` | `ChannelReader<ConsumeResult<TKey, TValue>>` | Up to `capacity` | Process with Open.ChannelExtensions: transform, batch, run several at once. |
-| `ToBufferedAsyncEnumerable(bufferSize, ...)` | `IAsyncEnumerable<ConsumeResult<TKey, TValue>>` | Up to `bufferSize` | Process one at a time with `await foreach`, while the next messages are fetched. |
-| `AsAsyncEnumerable(logger, ...)` | `IAsyncEnumerable<ConsumeResult<TKey, TValue>>` | No | Compose with async LINQ, consuming only what you take. |
+| `ToChannelReader` | a `ChannelReader` | Up to `capacity` | Process with Open.ChannelExtensions: transform, batch, run several at once. |
+| `ToBufferedAsyncEnumerable` | an `IAsyncEnumerable` | Up to `bufferSize` | Process one at a time with `await foreach`, while the next messages are fetched. |
+| `AsAsyncEnumerable` | an `IAsyncEnumerable` | No | Compose with async LINQ, consuming only what you take. |
 
 In the samples, `consumer` is built and subscribed as in [Getting started](getting-started.md), and `stop` is the token that ends consuming.
 

@@ -15,7 +15,7 @@ public class KafkaConsumerExtensionsTests
 	{
 		IConsumer<string, string> consumer = null!;
 		Assert.Throws<ArgumentNullException>(() =>
-			consumer.ToChannelReader(10));
+			consumer.ToChannelReader(10, TestContext.Current.CancellationToken));
 	}
 
 	[Theory]
@@ -26,7 +26,7 @@ public class KafkaConsumerExtensionsTests
 	{
 		var consumer = Substitute.For<IConsumer<string, string>>();
 		Assert.Throws<ArgumentOutOfRangeException>(() =>
-			consumer.ToChannelReader(capacity));
+			consumer.ToChannelReader(capacity, TestContext.Current.CancellationToken));
 	}
 
 	[Fact]
@@ -100,7 +100,7 @@ public class KafkaConsumerExtensionsTests
 		consumer.Consume(Arg.Any<CancellationToken>())
 			.Returns(_ => throw new OperationCanceledException());
 
-		var reader = consumer.ToChannelReader(10);
+		var reader = consumer.ToChannelReader(10, TestContext.Current.CancellationToken);
 
 		var items = new List<ConsumeResult<string, string>>();
 		while (await reader.WaitToReadAsync(CancellationToken.None))
@@ -120,7 +120,7 @@ public class KafkaConsumerExtensionsTests
 		consumer.Consume(Arg.Any<CancellationToken>())
 			.Returns(_ => throw new InvalidOperationException("Kafka error"));
 
-		var reader = consumer.ToChannelReader(10);
+		var reader = consumer.ToChannelReader(10, TestContext.Current.CancellationToken);
 
 		await Assert.ThrowsAsync<InvalidOperationException>(() => reader.Completion);
 	}
@@ -130,18 +130,20 @@ public class KafkaConsumerExtensionsTests
 	#region ToBufferedAsyncEnumerable
 
 	[Theory]
-	[InlineData(0)]
 	[InlineData(-1)]
 	[InlineData(-10)]
 	public void ToBufferedAsyncEnumerable_InvalidBufferSize_Throws(int bufferSize)
 	{
 		var consumer = Substitute.For<IConsumer<string, string>>();
 		Assert.Throws<ArgumentOutOfRangeException>(() =>
-			consumer.ToBufferedAsyncEnumerable(bufferSize));
+			consumer.ToBufferedAsyncEnumerable(bufferSize, TestContext.Current.CancellationToken));
 	}
 
-	[Fact]
-	public async Task ToBufferedAsyncEnumerable_MessagesFlowThrough()
+	// A buffer size of 0 is valid: it means no buffering (the same as AsAsyncEnumerable).
+	[Theory]
+	[InlineData(0)]
+	[InlineData(10)]
+	public async Task ToBufferedAsyncEnumerable_MessagesFlowThrough(int bufferSize)
 	{
 		var consumer = Substitute.For<IConsumer<string, string>>();
 		using var cts = new CancellationTokenSource();
@@ -158,7 +160,7 @@ public class KafkaConsumerExtensionsTests
 			});
 
 		var results = new List<ConsumeResult<string, string>>();
-		await foreach (var r in consumer.ToBufferedAsyncEnumerable(10, cts.Token))
+		await foreach (var r in consumer.ToBufferedAsyncEnumerable(bufferSize, cts.Token))
 		{
 			results.Add(r);
 		}

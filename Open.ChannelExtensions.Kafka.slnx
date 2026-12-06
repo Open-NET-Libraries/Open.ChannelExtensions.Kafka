@@ -1,0 +1,13 @@
+<Solution>
+  <Configurations>
+    <Platform Name="Any CPU" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="Open.ChannelExtensions.Kafka.Tests/Open.ChannelExtensions.Kafka.Tests.csproj" />
+  <Project Path="Open.ChannelExtensions.Kafka/Open.ChannelExtensions.Kafka.csproj" />
+</Solution>

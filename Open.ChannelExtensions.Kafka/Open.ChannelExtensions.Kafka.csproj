@@ -12,7 +12,7 @@
 		<NoWarn>CA1510</NoWarn>
 
 		<Version>2.0.0</Version>
-		<PackageReleaseNotes>Adds .NET 10 and .NET 11 targets. Updates every dependency to its newest version: Open.ChannelExtensions 11.0.0, Confluent.Kafka 2.16.0 and Microsoft.Extensions.Logging.Abstractions 11.0.0 (10.0.15 on .NET 8 and .NET 9, which the 11.0 package does not support; .NET 11 includes it). No public API change. A major version because consumers now need Open.ChannelExtensions 11 and Confluent.Kafka 2.16.</PackageReleaseNotes>
+		<PackageReleaseNotes>Adds .NET 10 and .NET 11 targets. Updates every dependency to its newest version: Open.ChannelExtensions 11.0.0, Confluent.Kafka 2.16.0 and Microsoft.Extensions.Logging.Abstractions 11.0.0 (10.0.15 on .NET 8 and .NET 9, which the 11.0 package does not support; .NET 11 includes it). No public API change. A major version because consumers now need Open.ChannelExtensions 11 and Confluent.Kafka 2.16. Fixes ToChannelReader and ToBufferedAsyncEnumerable never completing when the token was already cancelled.</PackageReleaseNotes>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<GenerateDocumentationFile>true</GenerateDocumentationFile>

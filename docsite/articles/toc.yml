@@ -1,0 +1,7 @@
+# One line per article. The menu title is the article's first heading.
+- href: getting-started.md
+- href: before-and-after.md
+- href: consuming.md
+- href: resilient-consuming.md
+- href: producing.md
+- href: release-notes.md

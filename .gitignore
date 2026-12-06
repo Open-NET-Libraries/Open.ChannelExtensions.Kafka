@@ -398,3 +398,9 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+
+# DocFX output and generated files (docsite)
+docsite/_site/
+docsite/api/*.yml
+docsite/api/.manifest
+docsite/images/themed/

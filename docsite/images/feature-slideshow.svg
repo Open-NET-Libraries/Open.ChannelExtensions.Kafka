@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 480" role="img" aria-labelledby="t d">
+  <title id="t">Open.ChannelExtensions.Kafka v2 features</title>
+  <desc id="d">1. Consume a topic as a channel. 37 lines → 8. long batches = await consumer .ToChannelReader(capacity: 1000, cancellationToken: stop) .Transform(result => JsonSerializer.Deserialize&lt;Order&gt;(result.Message.Value)!) .Batch(100) .ReadAllAsync(SaveAsync); Confluent.Kafka and System.Threading.Channels alone against the extensions, counted from compiled samples, blank lines excluded. 2. Back-pressure built in. A full channel holds the consumer. .ToChannelReader(capacity: 1000, cancellationToken: stop). A background task consumes into a bounded channel; when it is full, consuming waits for room. Cancel the token: the channel completes, and what is in it can still be read. 3. Async enumerables. Buffered, or not. .ToBufferedAsyncEnumerable(bufferSize: 100): reads ahead while you work. .AsAsyncEnumerable(logger, stop): one message at a time. .Take(10): consumes only what you take. A buffer size of 0 means unbuffered. 4. Consumers that come back. A new consumer after a failure. newConsumer.ConsumeUntilCancelled(topic, logger, stop). Building or subscribing fails: tries again after 30 seconds. Consuming fails: a new consumer after 5 seconds. Cancelling the token ends it, without an error. 5. Get started. dotnet add package Open.ChannelExtensions.Kafka. services.AddKafkaProducer: one shared producer, rebuilt after a fatal error. MIT. .NET Standard 2.0 and 2.1, .NET 8, 9, 10 and 11.</desc>
+  <style>
+    :root { --bg1: #eef2f7; --bg2: #e1e7f0; --edge: #cdd6e2; --ink: #263040; --ink2: #3c4759; --mute: #6a778a; --glass: #f7f9fc; --gline: #b9c4d3; --a: #3a74c8; --a2: #9dbbe6; --at: #2b5ea8; }
+    @media (prefers-color-scheme: dark) { :root { --bg1: #1b2434; --bg2: #222c40; --edge: #34425a; --ink: #d6dee9; --ink2: #b4bfcf; --mute: #8592a6; --glass: #2b3850; --gline: #4b5b77; --a: #6fa3e6; --a2: #a9c8f2; --at: #8fbaf0; } }
+    .s1 { stop-color: var(--bg1); } .s2 { stop-color: var(--bg2); }
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+    .k { font-size: 22px; font-weight: 600; fill: var(--at); letter-spacing: .3px; }
+    .big { font-size: 72px; font-weight: 600; letter-spacing: -.5px; }
+    .acc { fill: var(--at); }
+    .ln { font-size: 28px; fill: var(--ink2); }
+    .sm { font-size: 20px; fill: var(--mute); }
+    .bn { font-size: 22px; fill: var(--ink2); }
+    .bv { font-size: 22px; font-weight: 600; fill: var(--ink2); }
+    .me { fill: var(--at); }
+    .wm { font-size: 20px; font-weight: 600; fill: var(--mute); letter-spacing: .5px; }
+    .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace; font-size: 22px; fill: var(--ink2); }
+    .code { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace; font-size: 19px; fill: var(--ink2); }
+    .cw { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace; }
+    .gf { fill: var(--glass); fill-opacity: .8; stroke: var(--gline); stroke-width: 2; }
+    .tick { fill: none; stroke: var(--a); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    .dot { fill: var(--gline); }
+    .dot.on { fill: var(--a); opacity: 0; animation: dt 25s step-end infinite; }
+    .sl { opacity: 0; animation: sl 25s linear infinite both; }
+    .sl.first { opacity: 1; }
+    @keyframes sl { 0% { opacity: 0; transform: translateY(10px); } 2% { opacity: 1; transform: translateY(0); } 18.5% { opacity: 1; transform: translateY(0); } 20% { opacity: 0; transform: translateY(-6px); } 100% { opacity: 0; } }
+    @keyframes dt { 0% { opacity: 1; } 20% { opacity: 0; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .sl, .dot.on { animation: none !important; } .sl { opacity: 0; } .sl.first { opacity: 1; } .dot.on { opacity: 0; } .dot.on.first { opacity: 1; } }
+  </style>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient></defs>
+  <rect x="1" y="1" width="1278" height="478" rx="16" fill="url(#bg)" stroke="var(--edge)" stroke-width="2"/>
+
+<g class="sl first" style="animation-delay:0s">
+  <text class="k" x="64" y="96">1 / 5  ·  Consume a topic as a channel</text>
+  <text class="big" x="64" y="196">37 lines → 8</text>
+  <text class="bn" x="770" y="157" text-anchor="end">Confluent.Kafka + channels</text><rect x="790" y="140" width="333" height="22" rx="4" fill="var(--gline)"/><text class="bv" x="1133" y="158">37</text>
+  <text class="bn" x="770" y="199" text-anchor="end">Extensions</text><rect x="790" y="182" width="72" height="22" rx="4" fill="var(--a)"/><text class="bv me" x="872" y="200">8</text>
+  <rect class="gf" x="64" y="236" width="1152" height="190" rx="10"/>
+  <text class="code" x="84" y="270" xml:space="preserve">long batches = await consumer</text>
+  <text class="code" x="84" y="305" xml:space="preserve">    .ToChannelReader(capacity: 1000, cancellationToken: stop)</text>
+  <text class="code" x="84" y="340" xml:space="preserve">    .Transform(result =&gt; JsonSerializer.Deserialize&lt;Order&gt;(result.Message.Value)!)</text>
+  <text class="code" x="84" y="375" xml:space="preserve">    .Batch(100)</text>
+  <text class="code" x="84" y="410" xml:space="preserve">    .ReadAllAsync(SaveAsync);</text>
+  <text class="sm" x="64" y="452" style="font-size:18px">Confluent.Kafka and System.Threading.Channels alone against the extensions, counted from compiled samples, blank lines excluded.</text>
+</g>
+
+<g class="sl" style="animation-delay:5s">
+  <text class="k" x="64" y="96">2 / 5  ·  Back-pressure built in</text>
+  <text class="big" x="64" y="196" style="font-size:64px">A full channel holds the consumer.</text>
+  <rect class="gf" x="64" y="236" width="1010" height="64" rx="10"/>
+  <text class="mono" x="84" y="276" xml:space="preserve">.ToChannelReader(<tspan class="acc" font-weight="700">capacity: 1000</tspan>, cancellationToken: stop)</text>
+  <text class="ln" x="64" y="352">A background task consumes into a bounded channel;</text>
+  <text class="ln" x="64" y="390">when it is full, consuming waits for room.</text>
+  <text class="sm" x="64" y="440">Cancel the token: the channel completes, and what is in it can still be read.</text>
+</g>
+
+<g class="sl" style="animation-delay:10s">
+  <text class="k" x="64" y="96">3 / 5  ·  Async enumerables</text>
+  <text class="big" x="64" y="196">Buffered, or not.</text>
+  <rect class="gf" x="64" y="226" width="1152" height="144" rx="10"/>
+  <text class="mono" x="84" y="266" xml:space="preserve">.ToBufferedAsyncEnumerable(bufferSize: 100)</text><text class="bn" x="740" y="266">reads ahead while you work</text>
+  <text class="mono" x="84" y="308" xml:space="preserve">.AsAsyncEnumerable(logger, stop)</text><text class="bn" x="740" y="308">one message at a time</text>
+  <text class="mono" x="84" y="350" xml:space="preserve">    .Take(10)</text><text class="bn" x="740" y="350">consumes only what you take</text>
+  <text class="sm" x="64" y="420">A buffer size of 0 means unbuffered.</text>
+</g>
+
+<g class="sl" style="animation-delay:15s">
+  <text class="k" x="64" y="96">4 / 5  ·  Consumers that come back</text>
+  <text class="big" x="64" y="196" style="font-size:60px">A new consumer after a failure.</text>
+  <rect class="gf" x="64" y="226" width="1010" height="56" rx="10"/>
+  <text class="mono" x="84" y="262" xml:space="preserve">newConsumer.<tspan class="acc" font-weight="700">ConsumeUntilCancelled</tspan>(topic, logger, stop)</text>
+  <path class="tick" d="M64 322 l9 10 l18 -22"/><text class="ln" x="112" y="330">Building or subscribing fails: tries again after 30 seconds.</text>
+  <path class="tick" d="M64 370 l9 10 l18 -22"/><text class="ln" x="112" y="378">Consuming fails: a new consumer after 5 seconds.</text>
+  <path class="tick" d="M64 418 l9 10 l18 -22"/><text class="ln" x="112" y="426">Cancelling the token ends it, without an error.</text>
+</g>
+
+<g class="sl" style="animation-delay:20s">
+  <text class="k" x="64" y="96">5 / 5  ·  Get started</text>
+  <text class="cw" x="64" y="176" style="font-size:44px;font-weight:600">dotnet add package</text>
+  <text class="cw acc" x="64" y="236" style="font-size:44px;font-weight:600">Open.ChannelExtensions.Kafka</text>
+  <text class="ln" x="64" y="300"><tspan class="cw">services.AddKafkaProducer</tspan>: one shared producer,</text>
+  <text class="ln" x="64" y="338">rebuilt after a fatal error.</text>
+  <text class="sm" x="64" y="420">MIT. .NET Standard 2.0 and 2.1, .NET 8, 9, 10 and 11.</text>
+</g>
+
+<text class="wm" x="1216" y="52" text-anchor="end">v2</text>
+<circle class="dot" cx="584" cy="466" r="5"/><circle class="dot on first" cx="584" cy="466" r="5" style="animation-delay:0s"/>
+<circle class="dot" cx="612" cy="466" r="5"/><circle class="dot on" cx="612" cy="466" r="5" style="animation-delay:5s"/>
+<circle class="dot" cx="640" cy="466" r="5"/><circle class="dot on" cx="640" cy="466" r="5" style="animation-delay:10s"/>
+<circle class="dot" cx="668" cy="466" r="5"/><circle class="dot on" cx="668" cy="466" r="5" style="animation-delay:15s"/>
+<circle class="dot" cx="696" cy="466" r="5"/><circle class="dot on" cx="696" cy="466" r="5" style="animation-delay:20s"/>
+</svg>

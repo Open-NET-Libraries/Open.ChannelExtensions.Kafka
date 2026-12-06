@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 260" role="img" aria-labelledby="t d">
+  <title id="t">Open Channel Extensions for Kafka</title>
+  <desc id="d">Kafka in. Channels out. Back-pressure, batches and retries included. Two scenes. 1: consumer.ToChannelReader(1000).Batch(100).ReadAllAsync(Save): messages are consumed from a topic into a bounded channel, gathered into batches, then each batch is saved. 2: newConsumer.ConsumeUntilCancelled(topic, log, stop): messages are consumed from a topic and saved; when the consumer fails, a new one is built and consuming carries on.</desc>
+  <style>
+    :root {
+      --bg1: #eef2f7; --bg2: #e1e7f0; --edge: #cdd6e2; --ink: #263040; --ink2: #3c4759; --mute: #6a778a;
+      --glass: #f7f9fc; --glassT: #fbfcfe; --glassS: #dfe5ee; --gline: #b9c4d3;
+      --a: #3a74c8; --a2: #9dbbe6; --a3: #2a5aa3; --at: #2b5ea8; --warn: #c0563a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg1: #1b2434; --bg2: #222c40; --edge: #34425a; --ink: #d6dee9; --ink2: #b4bfcf; --mute: #8592a6;
+        --glass: #2b3850; --glassT: #34435e; --glassS: #222d42; --gline: #4b5b77;
+        --a: #6fa3e6; --a2: #a9c8f2; --a3: #4a7fc4; --at: #8fbaf0; --warn: #e48a6c;
+      }
+    }
+    .s1 { stop-color: var(--bg1); } .s2 { stop-color: var(--bg2); } .ga { stop-color: var(--a); }
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; fill: var(--ink); }
+    .tag1 { font-size: 40px; font-weight: 600; letter-spacing: -.2px; }
+    .tag2 { font-size: 27px; font-weight: 400; fill: var(--ink2); letter-spacing: -.2px; }
+    .acc { fill: var(--at); }
+    .pk { font-size: 22px; font-weight: 600; fill: var(--at); letter-spacing: .2px; }
+    .word { font-size: 16px; fill: var(--mute); }
+    .mono { font-family: ui-monospace, "Cascadia Code", "SF Mono", Consolas, Menlo, monospace; font-size: 17px; fill: var(--ink2); }
+    .rule { stroke: var(--edge); stroke-width: 2; }
+    .gf { fill: var(--glass); fill-opacity: .6; stroke: var(--gline); stroke-width: 2; }
+    .tube { fill: var(--glassS); fill-opacity: .7; stroke: var(--gline); stroke-width: 2; }
+    .cell { fill: var(--glassT); stroke: var(--gline); stroke-width: 1.5; }
+    .wire { fill: none; stroke: var(--gline); stroke-width: 2.6; stroke-linecap: round; }
+    .node { fill: var(--glassT); stroke: var(--a); stroke-width: 2.4; }
+    .it { fill: var(--a); }
+    .bc { fill: var(--a2); stroke: var(--a); stroke-width: 1.5; }
+    .x { fill: none; stroke: var(--warn); stroke-width: 3; stroke-linecap: round; }
+    .dot { fill: var(--gline); } .dot.on { fill: var(--a); }
+
+    /* Item motion inside a scene. */
+    @keyframes out { 0% { transform: translateX(0); opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { transform: translateX(30px); opacity: 0; } }
+    @keyframes chan { 0% { transform: translateX(0); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(78px); opacity: 0; } }
+    @keyframes fill { 0%, 8% { opacity: .18; } 14%, 86% { opacity: 1; } 96%, 100% { opacity: .18; } }
+    @keyframes ship { 0%, 70% { transform: translateX(0); opacity: 0; } 74% { opacity: 1; } 92% { transform: translateX(26px); opacity: 1; } 96%, 100% { transform: translateX(30px); opacity: 0; } }
+    @keyframes run { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(196px); opacity: 0; } }
+    /* Scene 2: the consumer works, fails, is rebuilt. */
+    @keyframes up { 0%, 44% { opacity: 1; } 48%, 78% { opacity: 0; } 82%, 100% { opacity: 1; } }
+    @keyframes down { 0%, 44% { opacity: 0; } 48%, 78% { opacity: 1; } 82%, 100% { opacity: 0; } }
+    @keyframes dim { 0%, 44% { opacity: 1; } 48%, 78% { opacity: .35; } 82%, 100% { opacity: 1; } }
+    .mv { animation-timing-function: linear; animation-iteration-count: infinite; }
+    .ot { animation-name: out; animation-duration: 1.6s; }
+    .ch { animation-name: chan; animation-duration: 2.4s; }
+    .bf { animation-name: fill; animation-duration: 4.8s; animation-timing-function: ease-in-out; animation-fill-mode: both; }
+    .sh { animation-name: ship; animation-duration: 4.8s; animation-delay: .6s; animation-fill-mode: both; }
+    .rn { animation-name: run; animation-duration: 2s; }
+    .flow { animation: up 6s linear infinite; }
+    .fail { opacity: 0; animation: down 6s linear infinite; }
+    .cn { animation: dim 6s linear infinite; }
+
+    /* Slides: two scenes, 7 s each. */
+    @keyframes slide { 0% { opacity: 1; transform: translateY(0); } 46% { opacity: 1; transform: translateY(0); } 50% { opacity: 0; transform: translateY(-6px); } 96% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+    @keyframes lit { 0% { opacity: 1; } 50% { opacity: 1; } 50.1%, 100% { opacity: 0; } }
+    .sc2, .on2 { opacity: 0; }
+    .sc { animation: slide 14s linear infinite; }
+    .sc2 { animation-delay: -7s; }
+    .on1 { animation: lit 14s linear infinite; }
+    .on2 { animation: lit 14s linear -7s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .mv, .sc, .on1, .on2, .flow, .fail, .cn { animation: none !important; }
+      .sc2, .on2, .fail { opacity: 0; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" class="ga" stop-opacity=".14"/><stop offset="1" class="ga" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect x="1" y="1" width="1278" height="258" rx="16" fill="url(#bg)" stroke="var(--edge)" stroke-width="2"/>
+  <ellipse cx="1100" cy="130" rx="230" ry="140" fill="url(#glow)"/>
+
+  <!-- Mark: the package name, Open above and ChannelExtensions.Kafka below a channel tube carrying items. -->
+  <g>
+    <text class="pk" x="140" y="72" text-anchor="middle">Open</text>
+    <rect class="tube" x="58" y="86" width="164" height="36" rx="18"/>
+    <rect class="it" x="74" y="96" width="16" height="16" rx="4" opacity=".45"/>
+    <rect class="it" x="102" y="96" width="16" height="16" rx="4" opacity=".7"/>
+    <rect class="it" x="130" y="96" width="16" height="16" rx="4"/>
+    <path class="wire" d="M164 104H204M196 97l8 7l-8 7" style="stroke: var(--a)"/>
+    <text class="pk" x="140" y="158" text-anchor="middle">ChannelExtensions</text>
+    <text class="pk" x="140" y="188" text-anchor="middle">.Kafka</text>
+    <path class="rule" d="M272 62V196"/>
+  </g>
+
+  <text class="tag1" x="298" y="96">Kafka in. <tspan class="acc">Channels out.</tspan></text>
+  <text class="tag2" x="299" y="144">Back-pressure, batches and retries included.</text>
+  <rect x="292" y="186" width="650" height="42" rx="10" class="gf"/>
+
+  <!-- Scene 1: consume a topic into a bounded channel, batch, save. -->
+  <g class="sc sc1">
+    <text class="mono" x="308" y="213">consumer<tspan class="acc">.ToChannelReader</tspan>(1000)<tspan class="acc">.Batch</tspan>(100)<tspan class="acc">.ReadAllAsync</tspan>(Save)</text>
+
+    <rect class="gf" x="962" y="112" width="44" height="36" rx="6"/>
+    <rect class="cell" x="967" y="118" width="7" height="24" rx="2"/>
+    <rect class="cell" x="977" y="118" width="7" height="24" rx="2"/>
+    <rect class="cell" x="987" y="118" width="7" height="24" rx="2"/>
+    <rect class="cell" x="997" y="118" width="4" height="24" rx="1"/>
+    <rect class="it mv ot" x="1006" y="124" width="12" height="12" rx="3"/>
+    <rect class="it mv ot" x="1006" y="124" width="12" height="12" rx="3" style="animation-delay: -.8s"/>
+    <circle class="node" cx="1044" cy="130" r="10"/>
+
+    <rect class="tube" x="1056" y="116" width="92" height="28" rx="14"/>
+    <rect class="it mv ch" x="1060" y="124" width="12" height="12" rx="3"/>
+    <rect class="it mv ch" x="1060" y="124" width="12" height="12" rx="3" style="animation-delay: -.6s"/>
+    <rect class="it mv ch" x="1060" y="124" width="12" height="12" rx="3" style="animation-delay: -1.2s"/>
+    <rect class="it mv ch" x="1060" y="124" width="12" height="12" rx="3" style="animation-delay: -1.8s"/>
+
+    <path class="wire" d="M1148 130H1158"/>
+    <rect class="gf" x="1158" y="99" width="62" height="62" rx="10"/>
+    <rect class="bc mv bf" x="1165" y="106" width="12" height="12" rx="3"/>
+    <rect class="bc mv bf" x="1183" y="106" width="12" height="12" rx="3" style="animation-delay: .3s"/>
+    <rect class="bc mv bf" x="1201" y="106" width="12" height="12" rx="3" style="animation-delay: .6s"/>
+    <rect class="bc mv bf" x="1165" y="124" width="12" height="12" rx="3" style="animation-delay: .9s"/>
+    <rect class="bc mv bf" x="1183" y="124" width="12" height="12" rx="3" style="animation-delay: 1.2s"/>
+    <rect class="bc mv bf" x="1201" y="124" width="12" height="12" rx="3" style="animation-delay: 1.5s"/>
+    <rect class="bc mv bf" x="1165" y="142" width="12" height="12" rx="3" style="animation-delay: 1.8s"/>
+    <rect class="bc mv bf" x="1183" y="142" width="12" height="12" rx="3" style="animation-delay: 2.1s"/>
+    <rect class="bc mv bf" x="1201" y="142" width="12" height="12" rx="3" style="animation-delay: 2.4s"/>
+
+    <path class="wire" d="M1220 130H1230"/>
+    <rect class="bc mv sh" x="1218" y="123" width="14" height="14" rx="3"/>
+    <circle class="node" cx="1248" cy="130" r="9"/>
+
+    <text class="word" x="984" y="98" text-anchor="middle">Topic</text>
+    <text class="word" x="1044" y="166" text-anchor="middle">Consume</text>
+    <text class="word" x="1102" y="98" text-anchor="middle">Channel</text>
+    <text class="word" x="1189" y="89" text-anchor="middle">Batch</text>
+    <text class="word" x="1248" y="166" text-anchor="middle">Save</text>
+  </g>
+
+  <!-- Scene 2: consume and save; the consumer fails and a new one is built. -->
+  <g class="sc sc2">
+    <text class="mono" x="308" y="213">newConsumer<tspan class="acc">.ConsumeUntilCancelled</tspan>(topic, log, stop)</text>
+
+    <rect class="gf" x="962" y="112" width="44" height="36" rx="6"/>
+    <rect class="cell" x="967" y="118" width="7" height="24" rx="2"/>
+    <rect class="cell" x="977" y="118" width="7" height="24" rx="2"/>
+    <rect class="cell" x="987" y="118" width="7" height="24" rx="2"/>
+    <rect class="cell" x="997" y="118" width="4" height="24" rx="1"/>
+    <rect class="tube" x="1006" y="116" width="236" height="28" rx="14"/>
+    <g class="flow">
+      <rect class="it mv rn" x="1012" y="124" width="12" height="12" rx="3"/>
+      <rect class="it mv rn" x="1012" y="124" width="12" height="12" rx="3" style="animation-delay: -.66s"/>
+      <rect class="it mv rn" x="1012" y="124" width="12" height="12" rx="3" style="animation-delay: -1.33s"/>
+    </g>
+    <circle class="node cn" cx="1090" cy="130" r="13"/>
+    <path class="x fail" d="M1083 123l14 14M1097 123l-14 14"/>
+    <circle class="node" cx="1248" cy="130" r="9"/>
+    <path class="wire fail" d="M1072 104a22 22 0 1 1 36 0" style="stroke: var(--a)"/>
+    <path class="wire fail" d="M1101 97l7 7l3-9" style="stroke: var(--a)"/>
+
+    <text class="word" x="984" y="98" text-anchor="middle">Topic</text>
+    <text class="word flow" x="1090" y="172" text-anchor="middle">Consume</text>
+    <text class="word fail" x="1090" y="172" text-anchor="middle" style="fill: var(--warn)">Rebuild</text>
+    <text class="word" x="1248" y="166" text-anchor="middle">Save</text>
+  </g>
+
+  <!-- Slide position. -->
+  <circle class="dot" cx="1100" cy="240" r="4"/>
+  <circle class="dot" cx="1116" cy="240" r="4"/>
+  <circle class="dot on on1" cx="1100" cy="240" r="4"/>
+  <circle class="dot on on2" cx="1116" cy="240" r="4"/>
+</svg>
